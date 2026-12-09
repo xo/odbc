@@ -53,7 +53,7 @@ func withCredential(t *testing.T, p product, user, pass, statement string) error
 		t.Fatal(err)
 	}
 	db := sql.OpenDB(c)
-	defer func() { _ = db.Close() }()
+	defer db.Close()
 	if err := db.PingContext(t.Context()); err != nil {
 		return err
 	}
@@ -143,7 +143,7 @@ func TestAuthenticationNotRefusedForANetworkFailure(t *testing.T) {
 			t.Fatal(err)
 		}
 		db := sql.OpenDB(c)
-		defer func() { _ = db.Close() }()
+		defer db.Close()
 		err = db.PingContext(t.Context())
 		if err == nil {
 			t.Fatal("a connection to port 1 worked")

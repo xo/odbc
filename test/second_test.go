@@ -127,7 +127,7 @@ func TestFetchSize(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer func() { _ = r.Close() }()
+			defer r.Close()
 			var out [][]any
 			for r.Next() {
 				row := make([]any, 6)
@@ -202,7 +202,7 @@ func TestMaxRowsAndNoScan(t *testing.T) {
 			t.Logf("%s: %v", p.name, err)
 			return
 		}
-		defer func() { _ = r.Close() }()
+		defer r.Close()
 		var n int
 		for r.Next() {
 			n++
