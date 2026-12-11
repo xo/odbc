@@ -161,9 +161,16 @@ jobs:
       - name: Install the ODBC drivers
         # The Microsoft repository is already on the runner. ACCEPT_EULA is how
         # the package takes the license of the Microsoft driver.
+        # A runner sometimes has no Ubuntu repository for a moment, so the whole
+        # step runs again, up to three times.
         run: |
-          sudo apt-get update
-          sudo ACCEPT_EULA=Y apt-get install -y unixodbc odbc-postgresql odbc-mariadb libsqliteodbc msodbcsql18
+          for try in 1 2 3; do
+            sudo apt-get update &&
+              sudo ACCEPT_EULA=Y apt-get install -y unixodbc odbc-postgresql odbc-mariadb libsqliteodbc msodbcsql18 &&
+              break
+            [ "$try" = 3 ] && exit 1
+            sleep 20
+          done
           odbcinst -q -d
 
       - name: Install the DuckDB ODBC driver
@@ -174,7 +181,15 @@ jobs:
 
       - name: Start the databases
         working-directory: dbmeta/test
-        run: go run ./cmd/dbrun start postgres mariadb mysql sqlserver
+        # Docker Hub fails now and then with a 5xx error when the runner asks it
+        # for a token. dbrun leaves a server that is up alone, so it runs again, up
+        # to three times.
+        run: |
+          for try in 1 2 3; do
+            go run ./cmd/dbrun start postgres mariadb mysql sqlserver && break
+            [ "$try" = 3 ] && exit 1
+            sleep 30
+          done
 
       - name: Name the servers and the drivers
         # dbrun prints the URL of each server, after a line that names the
