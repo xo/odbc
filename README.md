@@ -89,6 +89,23 @@ it, and `Config.Location` makes a timestamp a `time.Time` in a location.
 `odbc.Conn` also has `Tables`, `Columns` and `PrimaryKeys`, which read the
 metadata of any database. D24 has the rules.
 
+# Features
+
+What the driver supports, and what it does not:
+
+- Transactions: `Begin` with the isolation levels of `database/sql`. A transaction that nobody ends is rolled back when the connection returns to the pool. A read only transaction fails with `dbimp.ErrNotSupported` (D22).
+- Prepared statements and arguments: `?` placeholders, positional arguments only, and statements that run with `Exec`, `Query` and `Prepare`.
+- Output parameters: not supported. Every parameter is an input parameter. Read a value that a statement computes with a result set, as in `RETURNING` or `OUTPUT`.
+- Cancellation and timeouts: a context that ends cancels the statement on the server with `SQLCancel`, and `odbc.WithTimeout` sets a time for one statement.
+- Result sets: rows, `NULL` as `nil`, several result sets with `NextResultSet`, and the column types that `database/sql` asks for. `odbc.WithFetchSize` reads in blocks, and `odbc.WithMaxRows` limits a result.
+- Types: the Go types of the `dbimp` kinds, which are `*apd.Decimal` for a decimal, `dbimp.Date` for a date and `dbimp.LocalDateTime` for a timestamp with no zone. A `uint64` with the high bit set is sent as text. D18 has the table.
+- The id of an insert: `LastInsertId` works for MySQL, MariaDB and SQLite with `odbc.WithLastInsertID`. Other databases return the id with `RETURNING` or `OUTPUT`.
+- Errors: `*odbc.Error` carries the SQLSTATE and the native code of every diagnostic record. It tests a class with `errors.Is`, says whether the database refused the credential, and writes the full detail with `ErrVerbose`.
+- Metadata: `odbc.Drivers` and `odbc.DataSources` list what the driver manager knows. `Tables`, `Columns` and `PrimaryKeys` of `odbc.Conn` read the catalog of any database.
+- Platforms: Linux, macOS and Windows, with no cgo.
+
+`docs/INTERFACES.md` lists each interface of the standard library, and whether the driver implements it.
+
 # FAQ
 
 ## How do I turn on ANSI SQL mode for MariaDB and MySQL?
