@@ -29,4 +29,4 @@ CI has two ways to start a server, and the test code does not care which one ran
 
 ## Open
 
-D21 records what the runner images hold and what each job needed, and it amends this layout where the runners differ. The versions of the drivers are in `.github/workflows/test.yml`.
+D21 records what the runner images hold and what each job needed, and it amends this layout where the runners differ. The versions of the drivers are in `.github/workflows/test.yml` and `.github/workflows/macos.yml`.

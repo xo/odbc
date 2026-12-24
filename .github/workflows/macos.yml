@@ -1,0 +1,138 @@
+# Tests odbc on macOS every night, and when a person starts it by hand.
+#
+# GitHub often has no macOS runner free, and then cancels the job, which fails
+# the run. So the macOS jobs are not in test.yml, and they do not run on a push
+# or a pull request (D29). On those, test.yml vets and builds the code for macOS
+# on Linux. If a job here is canceled before its first step, start it again.
+#
+# Start this workflow by hand before a release, and after a change to the code
+# that loads or calls the driver manager (D3).
+#
+# The databases are PostgreSQL and MariaDB installed with Homebrew, and SQLite
+# and DuckDB. Homebrew has no way to hold MySQL and MariaDB together, so macOS
+# tests MariaDB and not MySQL (D21). A test reads the name or the path of each
+# driver from ODBC_<DATABASE>_DRIVER and the URL of each server from
+# ODBC_<DATABASE>_URL.
+name: macOS
+
+on:
+  schedule:
+    # every night, so a new release of a tool or an action cannot hide
+    - cron: "11 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # The DuckDB ODBC driver, with the checksum of its zip. Keep the version the
+  # same as in test.yml.
+  DUCKDB_ODBC_VERSION: v1.5.6.0
+  DUCKDB_ODBC_SHA256_MACOS: 4d9617a30768df1685e71b99a61d394af5de25755c91990fd1dd9536fdf966db
+
+jobs:
+  unit:
+    name: Unit on macos-latest
+    runs-on: macos-latest
+    timeout-minutes: 30
+    env:
+      CGO_ENABLED: "0"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then
+            echo "these files are not formatted:"
+            echo "$out"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test
+        # -race needs cgo, so it runs in the Test workflow on Linux.
+        run: go test -count=2 ./...
+
+      - name: Vet and build the test module
+        working-directory: test
+        run: |
+          go vet ./...
+          go test -count=1 -run 'TestFromURL' ./...
+
+  macos:
+    name: macOS with the databases
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      CGO_ENABLED: "0"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Set up Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          check-latest: true
+          cache-dependency-path: |
+            go.sum
+            test/go.sum
+
+      - name: Install the ODBC drivers and the servers
+        run: |
+          brew install unixodbc psqlodbc mariadb-connector-odbc sqliteodbc postgresql@17 mariadb
+
+      - name: Install the DuckDB ODBC driver
+        run: |
+          curl -fsSL -o duckdb.zip "https://github.com/duckdb/duckdb-odbc/releases/download/${DUCKDB_ODBC_VERSION}/duckdb_odbc-osx-universal.zip"
+          echo "${DUCKDB_ODBC_SHA256_MACOS}  duckdb.zip" | shasum -a 256 -c -
+          unzip -q duckdb.zip -d "$RUNNER_TEMP/duckdb"
+
+      - name: Start PostgreSQL
+        run: |
+          pg="$(brew --prefix postgresql@17)/bin"
+          echo "P4ssw0rd" > "$RUNNER_TEMP/pgpass"
+          "$pg/initdb" -D "$RUNNER_TEMP/pg" -U postgres --auth=password --pwfile="$RUNNER_TEMP/pgpass"
+          "$pg/pg_ctl" -D "$RUNNER_TEMP/pg" -o "-p 55009 -k $RUNNER_TEMP" -l "$RUNNER_TEMP/pg.log" -w start
+
+      - name: Start MariaDB
+        run: |
+          maria="$(brew --prefix mariadb)"
+          "$maria/bin/mariadb-install-db" --datadir="$RUNNER_TEMP/maria" --auth-root-authentication-method=normal
+          "$maria/bin/mariadbd-safe" --datadir="$RUNNER_TEMP/maria" --port=55015 --socket="$RUNNER_TEMP/maria.sock" > "$RUNNER_TEMP/maria.log" 2>&1 &
+          for i in $(seq 1 60); do
+            "$maria/bin/mariadb" --socket="$RUNNER_TEMP/maria.sock" -uroot -e "SELECT 1" && break
+            sleep 1
+          done
+          "$maria/bin/mariadb" --socket="$RUNNER_TEMP/maria.sock" -uroot -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'P4ssw0rd'; CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY 'P4ssw0rd'; GRANT ALL ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION"
+
+      - name: Name the servers and the drivers
+        run: |
+          lib="$(brew --prefix)/lib"
+          {
+            echo "ODBC_POSTGRES_URL=postgres://postgres:P4ssw0rd@127.0.0.1:55009/postgres"
+            echo "ODBC_POSTGRES_DRIVER=$lib/psqlodbcw.so"
+            echo "ODBC_MARIADB_URL=mysql://root:P4ssw0rd@127.0.0.1:55015/"
+            echo "ODBC_MARIADB_DRIVER=$(brew --prefix mariadb-connector-odbc)/lib/mariadb/libmaodbc.dylib"
+            echo "ODBC_SQLITE_DRIVER=$lib/libsqlite3odbc.dylib"
+            echo "ODBC_DUCKDB_DRIVER=$RUNNER_TEMP/duckdb/libduckdb_odbc.dylib"
+          } >> "$GITHUB_ENV"
+
+      - name: Test
+        working-directory: test
+        run: go test -count=1 -v ./...

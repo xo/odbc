@@ -55,7 +55,8 @@ you need it. See `README.md` in that repository.
 
 The macOS VM is Intel. Homebrew has no bottles for Intel there, so it uses
 MacPorts, and it cannot show whether a driver has an Apple silicon build. CI
-on `macos-latest` covers that.
+on `macos-latest` covers that, every night and when a person starts the macOS
+workflow by hand.
 
 ## The agent skills
 

@@ -18,7 +18,7 @@ wrong, and it prints the row to add.
 | --- | --- | --- |
 | [D1](D001-pure-go-with-purego-and-no-cgo.md) | Pure Go with purego and no cgo | Decided |
 | [D2](D002-one-code-base-for-windows-macos-and-linux.md) | One code base for Windows, macOS and Linux | Decided |
-| [D3](D003-test-on-all-three-operating-systems.md) | Test on all three operating systems | Decided |
+| [D3](D003-test-on-all-three-operating-systems.md) | Test on all three operating systems | Decided, and amended by D29 |
 | [D4](D004-dependencies-are-the-standard-library-and-purego.md) | Dependencies are the standard library and purego | Decided, and amended by D17 |
 | [D5](D005-agent-skills-are-committed-as-copies.md) | Agent skills are committed as copies | Decided |
 | [D6](D006-agents-md-holds-the-rules-and-claude-md-imports-it.md) | AGENTS.md holds the rules and CLAUDE.md imports it | Decided |
@@ -36,7 +36,7 @@ wrong, and it prints the row to add.
 | [D18](D018-odbc-types-map-onto-the-dbimp-kinds.md) | ODBC types map onto the dbimp kinds | Decided |
 | [D19](D019-the-driver-adapts-to-a-database-by-its-reported-name.md) | The driver adapts to a database by the name it reports | Decided |
 | [D20](D020-the-driver-finds-the-size-of-sqlwchar-when-it-loads-the-manager.md) | The driver finds the size of SQLWCHAR when it loads the manager | Decided |
-| [D21](D021-the-ci-jobs-test-the-databases-that-each-runner-can-hold.md) | The CI jobs test the databases that each runner can hold | Decided, and amends D13 |
+| [D21](D021-the-ci-jobs-test-the-databases-that-each-runner-can-hold.md) | The CI jobs test the databases that each runner can hold | Decided, amends D13, and amended by D29 |
 | [D22](D022-the-driver-takes-the-dbimp-options.md) | The driver takes the dbimp options | Decided |
 | [D23](D023-the-driver-exposes-what-a-tool-needs-to-know-about-the-database.md) | The driver exposes what a tool needs to know about the database | Decided |
 | [D24](D024-the-driver-fetches-in-blocks-reads-the-catalog-and-takes-a-location.md) | The driver fetches in blocks, reads the catalog and takes a location | Decided |
@@ -44,3 +44,4 @@ wrong, and it prints the row to add.
 | [D26](D026-the-driver-takes-dbimp-v0-24-3-for-the-decimal-parts.md) | The driver takes dbimp v0.24.3 for the decimal parts | Decided |
 | [D27](D027-the-driver-implements-the-optional-interfaces-that-it-can.md) | The driver implements the optional interfaces that it can | Decided |
 | [D28](D028-the-path-of-a-url-means-what-the-driver-needs.md) | The path of a URL means what the driver needs | Decided, and amends D16 |
+| [D29](D029-the-macos-tests-run-in-a-workflow-of-their-own.md) | The macOS tests run in a workflow of their own | Decided, amends D3, and amends D21 |

@@ -7,10 +7,14 @@ in [`decisions/`](decisions/README.md).
 
 ## Where the work stands
 
-The workflow passes on GitHub for all three systems (D21), with the databases that
-each runner holds. The `test` module also passes on a developer machine. On Linux
-it passes against all six databases, on Windows 11 against five, and on macOS
-against PostgreSQL, MariaDB, MySQL, SQLite and DuckDB.
+The tests passed on GitHub for all three systems on 24 December 2026 (D21), with
+the databases that each runner holds. The macOS jobs then moved to a workflow of
+their own, `macos.yml`, which runs every night and by hand (D29). The new workflow
+did not run on GitHub yet.
+
+The `test` module also passes on a developer machine. On Linux it passes against
+all six databases, on Windows 11 against five, and on macOS against PostgreSQL,
+MariaDB, MySQL, SQLite and DuckDB.
 
 | System | Passes against |
 | --- | --- |
@@ -21,9 +25,9 @@ against PostgreSQL, MariaDB, MySQL, SQLite and DuckDB.
 SQL Server is tested on Linux only (D13).
 
 The driver has the options of D22, the tools of D23 and the block fetch, catalog
-and location of D24. The releases are v0.1.0 and v0.1.1. The second fixes a
-statement that returns no result set. It also documents a crash that the FAQ of
-the README explains, which happens in a program that links `go-sqlite3` and
+and location of D24. It also has the credential errors of D25 and the optional
+interfaces of D27. The newest release is v0.4.3, of 16 December 2026. The FAQ of
+the README explains a crash that happens in a program that links `go-sqlite3` and
 DuckDB.
 
 Next: see [`BACKLOG.md`](BACKLOG.md).

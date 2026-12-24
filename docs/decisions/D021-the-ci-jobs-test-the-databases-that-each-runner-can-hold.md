@@ -1,8 +1,8 @@
 # D21. The CI jobs test the databases that each runner can hold
 
-Status: Decided, and amends D13.
+Status: Decided, amends D13, and amended by D29.
 
-D13 gives each system its databases. The workflow in `.github/workflows/test.yml` follows it with three changes, each from what a runner offers.
+D13 gives each system its databases. The workflows in `.github/workflows` follow it with three changes, each from what a runner offers. `macos.yml` holds the macOS jobs and `test.yml` holds the others (D29).
 
 | System | Servers | Embedded |
 | --- | --- | --- |

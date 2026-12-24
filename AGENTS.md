@@ -5,9 +5,10 @@ ODBC driver manager of the system at run time with
 [`purego`](https://github.com/ebitengine/purego). It needs no cgo and no C
 compiler, and it runs the same way on Windows, macOS and Linux (D1, D2).
 
-The driver is released as v0.1.1. CI tests it on Linux, macOS and Windows
+The newest release is v0.4.3. CI tests it on Linux, macOS and Windows
 against PostgreSQL, MariaDB, MySQL, SQL Server, SQLite and DuckDB. Each system
-tests the databases that its runner can hold (D21).
+tests the databases that its runner can hold (D21). The macOS tests run every
+night and by hand, and not on a push (D29).
 [`docs/PROGRESS.md`](docs/PROGRESS.md) says where the work stands. A value has
 the Go type that `dbimp` gives its kind (D17, D18, D26).
 
@@ -54,7 +55,8 @@ always see it.
    Set `DBMETA_OWNER_NAME` to `odbc`. A macOS or Windows CI job installs its
    server natively (D13).
 10. A change to the code that loads or calls the driver manager is tested on
-    all three operating systems before it is called done (D3).
+    all three operating systems before it is called done (D3). A push does not
+    test macOS, so start the macOS workflow by hand (D29).
 11. Do not decide an open question alone. The questions are in
     [`docs/BACKLOG.md`](docs/BACKLOG.md). Ask Ken.
 
@@ -98,7 +100,7 @@ table in `README.md`.
 
 Every decision is a file in `docs/decisions/`, named `D<nnn>-<title>.md`. It
 opens with its number, its title and its status, and it gives the reason and
-what was rejected. There are 28 decisions so far. Add the row to the index in
+what was rejected. There are 29 decisions so far. Add the row to the index in
 `docs/decisions/README.md` when you add a file, and `TestTheDecisionIndexIsComplete`
 fails if you forget. Never write "see D<n> of another project" in place of a
 reason.

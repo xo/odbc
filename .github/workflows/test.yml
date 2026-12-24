@@ -6,19 +6,18 @@
 #
 #   Linux    PostgreSQL, MariaDB, MySQL and SQL Server in containers that dbrun
 #            starts, and SQLite and DuckDB
-#   macOS    PostgreSQL and MariaDB installed with Homebrew, and SQLite and DuckDB
 #   Windows  PostgreSQL and MySQL that the runner provides, and SQLite and DuckDB
 #
-# Homebrew has no way to hold MySQL and MariaDB together, so macOS tests MariaDB
-# and not MySQL, and the same driver serves both on the other two systems.
+# macos.yml runs the tests on macOS, every night and by hand. GitHub often has no
+# macOS runner free, and that must not fail this workflow (D29). The unit job
+# vets and builds the code for macOS on Linux instead.
 #
 # The ODBC drivers are installed on the runner and never kept in the
 # repository. A test reads the name or the path of each driver from
 # ODBC_<DATABASE>_DRIVER and the URL of each server from ODBC_<DATABASE>_URL,
 # which is how dbrun names it (D13, and dsnOf in test/product_test.go).
 #
-# The jobs for macOS and Windows install software that the other jobs do not,
-# and nothing here has run on a GitHub runner yet. Read the first run closely.
+# The Windows job installs software that the other jobs do not.
 name: Test
 
 on:
@@ -40,10 +39,10 @@ env:
   DBMETA_COMMIT: 39b74b2dac7a2684f9b55f633177851e9cf7960c
   DBMETA_OWNER_NAME: odbc-ci
   DBMETA_RUNNER: docker
-  # The DuckDB ODBC driver, with the checksum of the zip for each system.
+  # The DuckDB ODBC driver, with the checksum of the zip for each system. Keep
+  # the version the same as in macos.yml.
   DUCKDB_ODBC_VERSION: v1.5.6.0
   DUCKDB_ODBC_SHA256_LINUX: 6c82786a49c2e7750a2e054e09b9d9cd3bac156666e912d75bc184077321f52f
-  DUCKDB_ODBC_SHA256_MACOS: 4d9617a30768df1685e71b99a61d394af5de25755c91990fd1dd9536fdf966db
   DUCKDB_ODBC_SHA256_WINDOWS: 8b511f8eb2be9a9c475d1208c181912eea75853ddac92853d0cb76cfb0694265
 
 jobs:
@@ -79,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     env:
       CGO_ENABLED: "0"
     steps:
@@ -107,6 +106,19 @@ jobs:
 
       - name: Build
         run: go build ./...
+
+      - name: Vet and build for macOS
+        if: runner.os == 'Linux'
+        # go vet type checks the test files too, so this compiles every package
+        # and every test for macOS without a macOS runner.
+        env:
+          GOOS: darwin
+        run: |
+          for arch in arm64 amd64; do
+            GOARCH=$arch go vet ./...
+            GOARCH=$arch go build ./...
+            (cd test && GOARCH=$arch go vet ./...)
+          done
 
       - name: Test
         # -race needs cgo, so it runs in its own job on Linux below.
@@ -214,69 +226,6 @@ jobs:
       - name: Test
         working-directory: test
         run: go test -race -count=1 -v ./...
-
-  macos:
-    name: macOS with the databases
-    runs-on: macos-latest
-    env:
-      CGO_ENABLED: "0"
-      HOMEBREW_NO_AUTO_UPDATE: "1"
-    steps:
-      - name: Check out
-        uses: actions/checkout@v5
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          check-latest: true
-          cache-dependency-path: |
-            go.sum
-            test/go.sum
-
-      - name: Install the ODBC drivers and the servers
-        run: |
-          brew install unixodbc psqlodbc mariadb-connector-odbc sqliteodbc postgresql@17 mariadb
-
-      - name: Install the DuckDB ODBC driver
-        run: |
-          curl -fsSL -o duckdb.zip "https://github.com/duckdb/duckdb-odbc/releases/download/${DUCKDB_ODBC_VERSION}/duckdb_odbc-osx-universal.zip"
-          echo "${DUCKDB_ODBC_SHA256_MACOS}  duckdb.zip" | shasum -a 256 -c -
-          unzip -q duckdb.zip -d "$RUNNER_TEMP/duckdb"
-
-      - name: Start PostgreSQL
-        run: |
-          pg="$(brew --prefix postgresql@17)/bin"
-          echo "P4ssw0rd" > "$RUNNER_TEMP/pgpass"
-          "$pg/initdb" -D "$RUNNER_TEMP/pg" -U postgres --auth=password --pwfile="$RUNNER_TEMP/pgpass"
-          "$pg/pg_ctl" -D "$RUNNER_TEMP/pg" -o "-p 55009 -k $RUNNER_TEMP" -l "$RUNNER_TEMP/pg.log" -w start
-
-      - name: Start MariaDB
-        run: |
-          maria="$(brew --prefix mariadb)"
-          "$maria/bin/mariadb-install-db" --datadir="$RUNNER_TEMP/maria" --auth-root-authentication-method=normal
-          "$maria/bin/mariadbd-safe" --datadir="$RUNNER_TEMP/maria" --port=55015 --socket="$RUNNER_TEMP/maria.sock" > "$RUNNER_TEMP/maria.log" 2>&1 &
-          for i in $(seq 1 60); do
-            "$maria/bin/mariadb" --socket="$RUNNER_TEMP/maria.sock" -uroot -e "SELECT 1" && break
-            sleep 1
-          done
-          "$maria/bin/mariadb" --socket="$RUNNER_TEMP/maria.sock" -uroot -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'P4ssw0rd'; CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY 'P4ssw0rd'; GRANT ALL ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION"
-
-      - name: Name the servers and the drivers
-        run: |
-          lib="$(brew --prefix)/lib"
-          {
-            echo "ODBC_POSTGRES_URL=postgres://postgres:P4ssw0rd@127.0.0.1:55009/postgres"
-            echo "ODBC_POSTGRES_DRIVER=$lib/psqlodbcw.so"
-            echo "ODBC_MARIADB_URL=mysql://root:P4ssw0rd@127.0.0.1:55015/"
-            echo "ODBC_MARIADB_DRIVER=$(brew --prefix mariadb-connector-odbc)/lib/mariadb/libmaodbc.dylib"
-            echo "ODBC_SQLITE_DRIVER=$lib/libsqlite3odbc.dylib"
-            echo "ODBC_DUCKDB_DRIVER=$RUNNER_TEMP/duckdb/libduckdb_odbc.dylib"
-          } >> "$GITHUB_ENV"
-
-      - name: Test
-        working-directory: test
-        run: go test -count=1 -v ./...
 
   windows:
     name: Windows with the databases
