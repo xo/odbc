@@ -2,7 +2,7 @@
 
 Status: Decided, and amends D16.
 
-D16 said that the path of the URL is the database name, or the instance and then the database name, for every driver. That broke a file database. Ken ran `usql odbc+sqlite://home/ken/.local/share/dbmeta/embedded/northwind.db` on 2026-11-04 and found an empty `northwind.db` in the current directory.
+D16 said that the path of the URL is the database name, or the instance and then the database name, for every driver. That broke a file database. The maintainer ran `usql odbc+sqlite://home/ken/.local/share/dbmeta/embedded/northwind.db` on 2026-11-04 and found an empty `northwind.db` in the current directory.
 
 ## What happened
 

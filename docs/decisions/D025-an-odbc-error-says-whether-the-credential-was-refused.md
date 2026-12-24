@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-The `usql` session asked on 2026-11-02 for one way to ask a driver error whether the database refused the credential. Its W66 is the work on its side. Ken chose the contract: a method `AuthenticationRefused() bool` on the error type of the driver. There is no sentinel and no shared package. `usql` declares the interface on its own side, as the standard library does for `Timeout()` of `net.Error`. This driver imports nothing from `usql`.
+The `usql` session asked on 2026-11-02 for one way to ask a driver error whether the database refused the credential. Its W66 is the work on its side. The maintainer chose the contract: a method `AuthenticationRefused() bool` on the error type of the driver. There is no sentinel and no shared package. `usql` declares the interface on its own side, as the standard library does for `Timeout()` of `net.Error`. This driver imports nothing from `usql`.
 
 The `dbimp` drivers answer `errors.Is(err, dbimp.ErrAuthentication)` (dbimp D197). The `dbimp` version of this module does not have it. This driver implements the method of `usql` and nothing more.
 

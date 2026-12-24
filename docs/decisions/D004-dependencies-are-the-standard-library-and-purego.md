@@ -2,7 +2,7 @@
 
 Status: Decided, and amended by D17.
 
-The module imports the standard library and `github.com/ebitengine/purego`. Anything else needs Ken to agree first.
+The module imports the standard library and `github.com/ebitengine/purego`. Anything else needs the maintainer to agree first.
 
 ## Reason
 

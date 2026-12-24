@@ -6,7 +6,7 @@ The root module imports `github.com/ebitengine/purego` and `github.com/xo/dbimp`
 
 ## Reason
 
-Ken asked for the same types as the sibling drivers. `dbimp` defines the civil types that Go lacks. They are a date, a time of day, a timestamp with no zone and an interval. `dbimp` also returns `*apd.Decimal` for an exact decimal. A program that reads values from several `xo` drivers then gets one Go type for one kind. Copied types drift.
+The maintainer asked for the same types as the sibling drivers. `dbimp` defines the civil types that Go lacks. They are a date, a time of day, a timestamp with no zone and an interval. `dbimp` also returns `*apd.Decimal` for an exact decimal. A program that reads values from several `xo` drivers then gets one Go type for one kind. Copied types drift.
 
 `dbimp` has one dependency, `apd`, so the import adds one module to the graph.
 

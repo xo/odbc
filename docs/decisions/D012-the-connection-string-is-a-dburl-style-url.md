@@ -10,7 +10,7 @@ odbc+<driver>://<user>:<pass>@<host>:<port>/[<instance>]/<dbname>
 
 ## Reason
 
-Ken chose it. A program that already uses `dburl` then passes the same URL to this driver, and a consumer such as `usql` needs no translation.
+The maintainer chose it. A program that already uses `dburl` then passes the same URL to this driver, and a consumer such as `usql` needs no translation.
 
 ## Mapping
 

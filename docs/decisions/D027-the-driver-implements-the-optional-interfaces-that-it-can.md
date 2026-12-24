@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken asked on 2026-11-04 for as many of the optional interfaces of the standard library as the driver can implement. `docs/INTERFACES.md` lists every one with its state. This decision holds what was added, and what stays out and why.
+The maintainer asked on 2026-11-04 for as many of the optional interfaces of the standard library as the driver can implement. `docs/INTERFACES.md` lists every one with its state. This decision holds what was added, and what stays out and why.
 
 ## Added
 

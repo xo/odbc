@@ -2,7 +2,7 @@
 
 Status: Decided.
 
-Ken asked which settings and functions the driver gives to Go code outside it. The driver exposes five things, which tools such as `usql` and `dbtpl` need and cannot get from `database/sql` alone. The reason for each is that ODBC has the answer and the standard library has no place to ask.
+The maintainer asked which settings and functions the driver gives to Go code outside it. The driver exposes five things, which tools such as `usql` and `dbtpl` need and cannot get from `database/sql` alone. The reason for each is that ODBC has the answer and the standard library has no place to ask.
 
 ## What the driver exposes
 

@@ -70,7 +70,7 @@ uses 16 GB of memory.
 
 - The peer sessions `dbmeta` and `dbimp` gave the set up and the layout. The
   model survey of ODBC drivers by database mostly failed, so D10 records
-  Ken's choice and not a measurement.
+  the choice of the maintainer and not a measurement.
 - DuckDB has no Arch package. Its driver is a zip on the GitHub releases of
   `duckdb/duckdb-odbc`, and the tests ran it from `~/.cache/odbc-test/duckdb`.
   On Windows it needs `odbc_install.exe /CI /Install`, because the driver manager

@@ -8,7 +8,8 @@ Read these first:
 - [`docs/decisions/README.md`](docs/decisions/README.md) lists every decision
   with its status. Read the status before the decision.
 - [`docs/BACKLOG.md`](docs/BACKLOG.md) lists the work that is not done and the
-  questions that are open. Do not decide a question on your own. Ask Ken.
+  questions that are open. Do not decide a question on your own. Ask the
+  maintainer.
 
 ## Before you send a change
 

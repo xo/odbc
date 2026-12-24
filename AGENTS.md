@@ -16,7 +16,8 @@ the Go type that `dbimp` gives its kind (D17, D18, D26).
 
 These hold in every `xo` repository, for every coding agent.
 
-1. Stage changes for review. Commit and push only when Ken says so.
+1. Stage changes for review. Commit and push only when the maintainer
+   says so.
 2. Load the `simple-english` skill before you write any text that a person
    reads: a document, a code comment, an error message or a commit message.
    Follow it for that text.
@@ -35,7 +36,7 @@ always see it.
    Linux. A file that imports `"C"` is a defect (D1).
 2. The dependencies are the standard library, `github.com/ebitengine/purego`,
    `github.com/xo/dbimp` and the `apd` module that `dbimp` brings. Add nothing
-   else without asking Ken. `depguard` holds this (D4, D17).
+   else without asking the maintainer. `depguard` holds this (D4, D17).
 3. The context comes first and is named `ctx`. Library code never calls
    `context.Background` or `context.TODO`. `forbidigo` holds this.
 4. Every ODBC handle is freed once, by the code that allocated it, and never
@@ -58,7 +59,7 @@ always see it.
     all three operating systems before it is called done (D3). A push does not
     test macOS, so start the macOS workflow by hand (D29).
 11. Do not decide an open question alone. The questions are in
-    [`docs/BACKLOG.md`](docs/BACKLOG.md). Ask Ken.
+    [`docs/BACKLOG.md`](docs/BACKLOG.md). Ask the maintainer.
 
 ## Layout
 
@@ -129,8 +130,8 @@ The `test` module is separate, and `./...` in the root does not reach it.
 
 Run every check before you commit, and stop at the first one that fails. Join the
 commands with `&&`, and do not pipe a check through `tail`, because the pipe
-hides its exit status. Push only when Ken says so, and only after the checks
-pass here.
+hides its exit status. Push only when the maintainer says so, and only after the
+checks pass here.
 
 ## Skills
 

@@ -18,4 +18,4 @@ Status: Decided, and amended by D28.
 
 ## Placeholders
 
-The driver passes the query text on as it is, and every database tested takes `?`. Ken decided to assume `?` for now and to return to it later. `psqlODBC` rejects `$1`.
+The driver passes the query text on as it is, and every database tested takes `?`. The maintainer decided to assume `?` for now and to return to it later. `psqlODBC` rejects `$1`.

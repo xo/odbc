@@ -2,7 +2,7 @@
 
 Status: Decided, amends D9, and amended by D21.
 
-Ken chose this layout for the test jobs in GitHub Actions:
+The maintainer chose this layout for the test jobs in GitHub Actions:
 
 | System | Servers | Embedded |
 | --- | --- | --- |

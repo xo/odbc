@@ -1,11 +1,11 @@
 # Backlog
 
 This document lists work that is known and not done, and the questions that
-are open for Ken. A decision is not a backlog item. It goes in
+are open for the maintainer. A decision is not a backlog item. It goes in
 [`decisions/`](decisions/README.md). When an item here is done, delete it, and
 record in `decisions/` anything that was decided on the way.
 
-## Questions for Ken
+## Questions for the maintainer
 
 None open.
 
