@@ -101,7 +101,7 @@ table in `README.md`.
 
 Every decision is a file in `docs/decisions/`, named `D<nnn>-<title>.md`. It
 opens with its number, its title and its status, and it gives the reason and
-what was rejected. There are 29 decisions so far. Add the row to the index in
+what was rejected. There are 30 decisions so far. Add the row to the index in
 `docs/decisions/README.md` when you add a file, and `TestTheDecisionIndexIsComplete`
 fails if you forget. Never write "see D<n> of another project" in place of a
 reason.
@@ -132,6 +132,18 @@ Run every check before you commit, and stop at the first one that fails. Join th
 commands with `&&`, and do not pipe a check through `tail`, because the pipe
 hides its exit status. Push only when the maintainer says so, and only after the
 checks pass here.
+
+## Publishing a release
+
+Tag and push only when the maintainer says so. A push of a version tag publishes
+the GitHub release, with the message of the tag as its notes (D30).
+
+1. Make sure that the Test workflow passed for the commit. Start the macOS
+   workflow by hand and wait for it to pass (D29).
+2. Write the notes in Markdown to a file outside the repository.
+3. Make the tag with `git tag -a --cleanup=whitespace -F <file> vX.Y.Z`. Without
+   `--cleanup=whitespace`, git deletes each heading, because it starts with `#`.
+4. Push the tag, and make sure that the Release workflow passes.
 
 ## Skills
 

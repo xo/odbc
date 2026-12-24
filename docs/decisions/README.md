@@ -45,3 +45,4 @@ wrong, and it prints the row to add.
 | [D27](D027-the-driver-implements-the-optional-interfaces-that-it-can.md) | The driver implements the optional interfaces that it can | Decided |
 | [D28](D028-the-path-of-a-url-means-what-the-driver-needs.md) | The path of a URL means what the driver needs | Decided, and amends D16 |
 | [D29](D029-the-macos-tests-run-in-a-workflow-of-their-own.md) | The macOS tests run in a workflow of their own | Decided, amends D3, and amends D21 |
+| [D30](D030-a-workflow-publishes-the-release-of-a-pushed-tag.md) | A workflow publishes the release of a pushed tag | Decided |

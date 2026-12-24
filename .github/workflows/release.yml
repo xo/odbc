@@ -1,0 +1,51 @@
+# Publishes a GitHub release when a version tag is pushed (D30).
+#
+# The message of the tag is the text of the release, and the name of the tag is
+# its title. The workflow refuses a tag with no message of its own. AGENTS.md
+# says how to write the tag.
+#
+# To publish a tag that has no release, start this workflow by hand and name the
+# tag. It fails when the release exists already, and changes nothing.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The existing tag to publish
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # to create the release
+      contents: write
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Publish the release
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The checkout can hold the commit in place of the tag, so fetch the tag.
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          if [ "$(git cat-file -t "refs/tags/$TAG")" != tag ]; then
+            echo "::error::$TAG is a lightweight tag, which has no message. Make it with git tag -a."
+            exit 1
+          fi
+          notes=$(git tag -l --format='%(contents)' "$TAG")
+          if [ -z "$notes" ] || [ "$notes" = "$TAG" ]; then
+            echo "::error::The message of $TAG holds no release notes."
+            exit 1
+          fi
+          gh release create "$TAG" --verify-tag --title "$TAG" --notes-from-tag
