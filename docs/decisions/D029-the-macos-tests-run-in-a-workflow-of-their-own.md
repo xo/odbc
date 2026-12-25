@@ -8,6 +8,12 @@ The two macOS jobs are in `.github/workflows/macos.yml`. It runs every night and
 
 A macOS runner is often not available on GitHub, and that must not fail the Test workflow. The nightly runs of 18, 22 and 23 December 2026 failed, and the only jobs that did not pass were macOS jobs. GitHub canceled them after about 15 minutes, and no step of them failed.
 
+## The runners
+
+The maintainer decided on 26 December 2026 that macOS jobs use the runner `macos-15-intel`, because GitHub is always short of arm64 macOS runners. The first run of `macos.yml`, on 25 December 2026, had two arm64 jobs. GitHub canceled both after 15 minutes, and no step of them failed.
+
+The unit job uses `macos-15-intel`. The database job still uses `macos-latest`, which is arm64. Homebrew has no Intel package of PostgreSQL, MariaDB or their ODBC drivers for macOS 15, so the job has to compile them. `docs/BACKLOG.md` holds the question of what it tests on Intel.
+
 ## Rejected
 
 - `continue-on-error` on the macOS jobs in `test.yml`. It is for a job that fails, and GitHub canceled these. This project did not test whether the run then passes.

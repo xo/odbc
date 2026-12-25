@@ -32,8 +32,9 @@ env:
 
 jobs:
   unit:
-    name: Unit on macos-latest
-    runs-on: macos-latest
+    name: Unit on macos-15-intel
+    # GitHub is short of arm64 macOS runners, and this one is Intel (D29).
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       CGO_ENABLED: "0"
@@ -75,6 +76,9 @@ jobs:
 
   macos:
     name: macOS with the databases
+    # This runner is arm64 and is often not available. Homebrew has no Intel
+    # package of PostgreSQL or MariaDB, so this job cannot move as it is. The
+    # question is in docs/BACKLOG.md.
     runs-on: macos-latest
     timeout-minutes: 45
     env:

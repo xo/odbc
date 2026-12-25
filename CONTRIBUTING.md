@@ -53,8 +53,9 @@ starts the macOS workflow by hand (D29).
 
 The maintainers also have virtual machines for macOS 15 and Windows 11.
 `docs/PROGRESS.md` says how to run the tests on them and what they cannot test.
-The macOS machine is Intel, so it cannot show whether a driver has an Apple
-silicon build. CI on `macos-latest` covers that.
+The macOS machine is Intel, and so is the runner of the unit tests, so neither
+shows a fault that only Apple silicon has. The Linux job of CI vets and builds the
+code for it.
 
 ## The agent skills
 

@@ -7,7 +7,12 @@ record in `decisions/` anything that was decided on the way.
 
 ## Questions for the maintainer
 
-None open.
+- What does the macOS database job test on the runner `macos-15-intel` (D29)?
+  Homebrew has no Intel package of PostgreSQL, MariaDB or their ODBC drivers for
+  macOS 15. To compile the servers and what they need in each run is slow, and
+  nobody measured it. One way is to test PostgreSQL from a prebuilt archive, SQLite and DuckDB
+  there, and MariaDB on the macOS machine of the maintainers. Until this is
+  decided, the job waits for an arm64 runner and the nightly run can fail.
 
 ## Work
 

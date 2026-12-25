@@ -9,8 +9,9 @@ in [`decisions/`](decisions/README.md).
 
 The tests passed on GitHub for all three systems on 24 December 2026 (D21), with
 the databases that each runner holds. The macOS jobs then moved to a workflow of
-their own, `macos.yml`, which runs every night and by hand (D29). The new workflow
-did not run on GitHub yet.
+their own, `macos.yml`, which runs every night and by hand (D29). On its first
+run, on 25 December 2026, GitHub canceled both jobs because it had no arm64
+runner. The unit job now uses an Intel runner, and that change did not run yet.
 
 The `test` module also passes on a developer machine. On Linux it passes against
 all six databases, on Windows 11 against five, and on macOS against PostgreSQL,
@@ -62,8 +63,8 @@ sessions share it, so follow these rules:
 - Work only in `~/work/odbc`, and delete that folder when you finish.
 - Do not install software, change a setting or restart the machine without asking
   the maintainer.
-- Do not report Apple silicon as tested. The machine is Intel, and only the macOS
-  workflow runs on Apple silicon (D29).
+- Do not report Apple silicon as tested. The machine is Intel. CI vets and builds
+  the code for Apple silicon on Linux, and that runs no test (D29).
 
 Build the tests on Linux and copy them over, so that the machine downloads no
 module. The unit tests read the documents, so copy the repository too:
