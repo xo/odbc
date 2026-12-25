@@ -115,7 +115,7 @@ jobs:
           maria="$(brew --prefix mariadb)"
           "$maria/bin/mariadb-install-db" --datadir="$RUNNER_TEMP/maria" --auth-root-authentication-method=normal
           "$maria/bin/mariadbd-safe" --datadir="$RUNNER_TEMP/maria" --port=55015 --socket="$RUNNER_TEMP/maria.sock" > "$RUNNER_TEMP/maria.log" 2>&1 &
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             "$maria/bin/mariadb" --socket="$RUNNER_TEMP/maria.sock" -uroot -e "SELECT 1" && break
             sleep 1
           done

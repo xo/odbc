@@ -74,13 +74,26 @@ go test -c -o /tmp/odbc.test . && (cd test && go test -c -o /tmp/integration.tes
 ```
 
 Run `odbc.test` in the root of the copy and `integration.test` in its `test`
-directory. On 25 December 2026 the unit tests passed there. The tests that need a
-database did not run, because the machine has no ODBC driver manager and no
-database drivers. The macOS workflow runs those tests.
+directory. For Windows, build with `GOOS=windows`.
 
-The Windows machine was stopped on 25 December 2026, and no test of this project
-ran on it yet. Ask the maintainer before you start it. The Windows jobs of CI test
-each push.
+The tests passed on both machines on 25 December 2026, against PostgreSQL,
+MariaDB, MySQL, SQLite and DuckDB. SQL Server was not tested there.
+
+The macOS machine has no ODBC driver manager and no database drivers. Build them
+from source into `~/work/odbc/prefix`, and set `DYLD_LIBRARY_PATH` to its `lib`
+folder. A copy of that build is in `~/.cache/odbc-test/macos-x86_64.tgz` on the
+development machine that ran the tests. The paths in it are absolute, so extract
+it in `~/work/odbc`. Two things went wrong in the first build:
+
+- The SQLite ODBC driver must link the SQLite of MacPorts. The SQLite of macOS has
+  no function to load an extension, and the driver then crashes when it connects.
+  `isql` crashes in the same way.
+- A run through forwarded ports takes about three minutes. If the connection ends
+  before that, the rest of the tests fail with "Connection refused".
+
+The Windows machine belongs to the `hail` project. Ask that project before you
+start it. It takes a snapshot, because the driver manager of Windows needs
+installed drivers, and it restores the snapshot after the tests.
 
 A virtual machine cannot reach the ports of the `dbrun` containers. Forward each
 port with `ssh -R`, as in `ssh -fN -R 55009:127.0.0.1:55009 macos15`. The machine

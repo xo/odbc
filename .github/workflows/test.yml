@@ -254,7 +254,7 @@ jobs:
           Invoke-WebRequest "https://dlm.mariadb.com/4785809/Connectors/odbc/connector-odbc-3.2.9/codbc-amd64-windows/mariadb-connector-odbc-3.2.9-win64.msi" -OutFile maodbc.msi
           if ((Get-FileHash maodbc.msi -Algorithm SHA256).Hash -ne "3AAA0202A48E456A692F1864B62DA3BAEB037EB797692E1737EB675C05FDA038") { throw "maodbc.msi does not match its checksum" }
           Start-Process msiexec -ArgumentList "/i","maodbc.msi","/qn","/norestart" -Wait
-          Invoke-WebRequest "http://www.ch-werner.de/sqliteodbc/sqliteodbc_w64.exe" -OutFile sqliteodbc_w64.exe
+          Invoke-WebRequest "https://ch-werner.hier-im-netz.de/sqliteodbc/sqliteodbc_w64.exe" -OutFile sqliteodbc_w64.exe
           if ((Get-FileHash sqliteodbc_w64.exe -Algorithm SHA256).Hash -ne "A4804E4F54F42C721DF1323C5FCAC101A8C7A577E7F20979227324CEAB572D51") { throw "sqliteodbc_w64.exe does not match its checksum" }
           Start-Process .\sqliteodbc_w64.exe -ArgumentList "/S" -Wait
           Invoke-WebRequest "https://github.com/duckdb/duckdb-odbc/releases/download/$env:DUCKDB_ODBC_VERSION/duckdb_odbc-windows-amd64.zip" -OutFile duckdb.zip
