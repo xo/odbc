@@ -12,7 +12,7 @@ A macOS runner is often not available on GitHub, and that must not fail the Test
 
 The maintainer decided on 26 December 2026 that macOS jobs use the runner `macos-15-intel`, because GitHub is always short of arm64 macOS runners. The first run of `macos.yml`, on 25 December 2026, had two arm64 jobs. GitHub canceled both after 15 minutes, and no step of them failed.
 
-The unit job uses `macos-15-intel`. The database job still uses `macos-latest`, which is arm64. Homebrew has no Intel package of PostgreSQL, MariaDB or their ODBC drivers for macOS 15, so the job has to compile them. `docs/BACKLOG.md` holds the question of what it tests on Intel.
+Both jobs use `macos-15-intel`. D31 says what the database job tests there.
 
 ## Rejected
 

@@ -283,7 +283,7 @@ SQL Server is tested on Linux only.
 
 # Contributing
 
-Read [`CONTRIBUTING.md`](CONTRIBUTING.md). There are 30 decisions so far.
+Read [`CONTRIBUTING.md`](CONTRIBUTING.md). There are 31 decisions so far.
 
 <br/>
 

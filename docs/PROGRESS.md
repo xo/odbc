@@ -11,7 +11,9 @@ The tests passed on GitHub for all three systems on 24 December 2026 (D21), with
 the databases that each runner holds. The macOS jobs then moved to a workflow of
 their own, `macos.yml`, which runs every night and by hand (D29). On its first
 run, on 25 December 2026, GitHub canceled both jobs because it had no arm64
-runner. The unit job now uses an Intel runner, and that change did not run yet.
+runner. Both jobs now use an Intel runner, and that change did not run on GitHub
+yet. Its steps passed on the macOS machine of the maintainers on 26 December 2026,
+except the one that installs tools with Homebrew.
 
 The `test` module also passes on a developer machine. On Linux it passes against
 all six databases, on Windows 11 against five, and on macOS against PostgreSQL,
@@ -21,7 +23,7 @@ MariaDB, MySQL, SQLite and DuckDB.
 | --- | --- |
 | Linux | PostgreSQL, MariaDB, MySQL, SQL Server, SQLite and DuckDB |
 | Windows | PostgreSQL, MySQL, SQLite and DuckDB in CI, and MariaDB in an earlier VM |
-| macOS | PostgreSQL, MariaDB, SQLite and DuckDB in CI, and MySQL on a Mac with Homebrew |
+| macOS | PostgreSQL, SQLite and DuckDB in CI (D31), and MariaDB and MySQL in the VM |
 
 SQL Server is tested on Linux only (D13).
 

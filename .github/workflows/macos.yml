@@ -8,10 +8,12 @@
 # Start this workflow by hand before a release, and after a change to the code
 # that loads or calls the driver manager (D3).
 #
-# The databases are PostgreSQL and MariaDB installed with Homebrew, and SQLite
-# and DuckDB. Homebrew has no way to hold MySQL and MariaDB together, so macOS
-# tests MariaDB and not MySQL (D21). A test reads the name or the path of each
-# driver from ODBC_<DATABASE>_DRIVER and the URL of each server from
+# The runners are Intel, because GitHub is always short of arm64 ones (D29). The
+# databases are PostgreSQL, SQLite and DuckDB. Homebrew has no Intel package of
+# PostgreSQL, MariaDB or their ODBC drivers for macOS 15. So PostgreSQL is an
+# archive, the workflow builds the driver manager and two of the drivers, and
+# MariaDB is not tested here (D31). A test reads the name or the path of each
+# driver from ODBC_<DATABASE>_DRIVER and the URL of a server from
 # ODBC_<DATABASE>_URL.
 name: macOS
 
@@ -29,6 +31,18 @@ env:
   # same as in test.yml.
   DUCKDB_ODBC_VERSION: v1.5.6.0
   DUCKDB_ODBC_SHA256_MACOS: 4d9617a30768df1685e71b99a61d394af5de25755c91990fd1dd9536fdf966db
+  # PostgreSQL, built for Intel by the project theseus-rs/postgresql-binaries.
+  POSTGRES_VERSION: 17.12.0
+  POSTGRES_SHA256: 34ba0eca0f15776b4ab9a07b2decc6fb0b1910a57870ad7d7dacb7399b43c9bd
+  # The sources that this workflow builds.
+  UNIXODBC_VERSION: 2.3.14
+  UNIXODBC_SHA256: 4e2814de3e01fc30b0b9f75e83bb5aba91ab0384ee951286504bb70205524771
+  PSQLODBC_TAG: REL-18_00_0010
+  PSQLODBC_SHA256: 474f95c8a2bc306e770f54af3cf1e7a3de1c73023a4b8543b99a8c0eb55b931f
+  SQLITE_PATH: 2026/sqlite-autoconf-3550000
+  SQLITE_SHA256: 1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8
+  SQLITEODBC_VERSION: "0.99991"
+  SQLITEODBC_SHA256: 4d94adb8d3cde1fa94a28aeb0dfcc7be73145bcdfcdf3d5e225434db31dc8a5c
 
 jobs:
   unit:
@@ -76,10 +90,7 @@ jobs:
 
   macos:
     name: macOS with the databases
-    # This runner is arm64 and is often not available. Homebrew has no Intel
-    # package of PostgreSQL or MariaDB, so this job cannot move as it is. The
-    # question is in docs/BACKLOG.md.
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 45
     env:
       CGO_ENABLED: "0"
@@ -97,46 +108,86 @@ jobs:
             go.sum
             test/go.sum
 
-      - name: Install the ODBC drivers and the servers
-        run: |
-          brew install unixodbc psqlodbc mariadb-connector-odbc sqliteodbc postgresql@17 mariadb
+      - name: Install the build tools
+        # The source of psqlODBC has no configure script, and these make it.
+        run: brew install autoconf automake libtool
 
-      - name: Install the DuckDB ODBC driver
+      - name: Download PostgreSQL, DuckDB and the sources
         run: |
-          curl -fsSL -o duckdb.zip "https://github.com/duckdb/duckdb-odbc/releases/download/${DUCKDB_ODBC_VERSION}/duckdb_odbc-osx-universal.zip"
-          echo "${DUCKDB_ODBC_SHA256_MACOS}  duckdb.zip" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/src" "$RUNNER_TEMP/postgres"
+          cd "$RUNNER_TEMP/src"
+          get() {
+            curl -fsSL --retry 3 -o "$1" "$3"
+            echo "$2  $1" | shasum -a 256 -c -
+          }
+          get postgres.tar.gz "$POSTGRES_SHA256" "https://github.com/theseus-rs/postgresql-binaries/releases/download/${POSTGRES_VERSION}/postgresql-${POSTGRES_VERSION}-x86_64-apple-darwin.tar.gz"
+          get unixodbc.tar.gz "$UNIXODBC_SHA256" "https://www.unixodbc.org/unixODBC-${UNIXODBC_VERSION}.tar.gz"
+          get psqlodbc.tar.gz "$PSQLODBC_SHA256" "https://github.com/postgresql-interfaces/psqlodbc/archive/refs/tags/${PSQLODBC_TAG}.tar.gz"
+          get sqlite.tar.gz "$SQLITE_SHA256" "https://www.sqlite.org/${SQLITE_PATH}.tar.gz"
+          get sqliteodbc.tar.gz "$SQLITEODBC_SHA256" "https://ch-werner.hier-im-netz.de/sqliteodbc/sqliteodbc-${SQLITEODBC_VERSION}.tar.gz"
+          get duckdb.zip "$DUCKDB_ODBC_SHA256_MACOS" "https://github.com/duckdb/duckdb-odbc/releases/download/${DUCKDB_ODBC_VERSION}/duckdb_odbc-osx-universal.zip"
+          tar xzf postgres.tar.gz -C "$RUNNER_TEMP/postgres" --strip-components=1
+          for name in unixodbc psqlodbc sqlite sqliteodbc; do
+            mkdir "$name"
+            tar xzf "$name.tar.gz" -C "$name"
+          done
           unzip -q duckdb.zip -d "$RUNNER_TEMP/duckdb"
+
+      - name: Build unixODBC
+        run: |
+          cd "$RUNNER_TEMP"/src/unixodbc/*/
+          ./configure --prefix="$RUNNER_TEMP/odbc" --with-included-ltdl --enable-gui=no
+          make -j4
+          make install
+
+      - name: Build the ODBC driver of PostgreSQL
+        # The libpq of the archive has a path relative to the library that loads
+        # it, so it must be beside the driver.
+        run: |
+          ln -s "$RUNNER_TEMP"/postgres/lib/lib{pq.5,ssl.3,crypto.3}.dylib "$RUNNER_TEMP/odbc/lib/"
+          cd "$RUNNER_TEMP"/src/psqlodbc/*/
+          ./bootstrap
+          ./configure --prefix="$RUNNER_TEMP/odbc" --with-unixodbc="$RUNNER_TEMP/odbc/bin/odbc_config" --with-libpq="$RUNNER_TEMP/postgres"
+          make -j4
+          make install
+
+      - name: Build SQLite and its ODBC driver
+        # The SQLite of macOS has no function to load an extension, and the driver
+        # then crashes when it connects. So this builds a SQLite that has one, and
+        # makes sure that the driver uses it.
+        run: |
+          cd "$RUNNER_TEMP"/src/sqlite/*/
+          CFLAGS="-O2 -DSQLITE_ENABLE_COLUMN_METADATA=1" ./configure --prefix="$RUNNER_TEMP/odbc"
+          make -j4
+          make install
+          cd "$RUNNER_TEMP"/src/sqliteodbc/*/
+          LDFLAGS="-L$RUNNER_TEMP/odbc/lib" ./configure --prefix="$RUNNER_TEMP/odbc" --with-odbc="$RUNNER_TEMP/odbc" --with-sqlite3="$RUNNER_TEMP/odbc"
+          make
+          make install
+          otool -L "$RUNNER_TEMP/odbc/lib/libsqlite3odbc.dylib"
+          if otool -L "$RUNNER_TEMP/odbc/lib/libsqlite3odbc.dylib" | grep /usr/lib/libsqlite3; then
+            echo "the driver uses the SQLite of macOS"
+            exit 1
+          fi
 
       - name: Start PostgreSQL
         run: |
-          pg="$(brew --prefix postgresql@17)/bin"
+          pg="$RUNNER_TEMP/postgres/bin"
           echo "P4ssw0rd" > "$RUNNER_TEMP/pgpass"
-          "$pg/initdb" -D "$RUNNER_TEMP/pg" -U postgres --auth=password --pwfile="$RUNNER_TEMP/pgpass"
+          "$pg/initdb" -D "$RUNNER_TEMP/pg" -U postgres --encoding=UTF8 --locale=C --auth=password --pwfile="$RUNNER_TEMP/pgpass"
           "$pg/pg_ctl" -D "$RUNNER_TEMP/pg" -o "-p 55009 -k $RUNNER_TEMP" -l "$RUNNER_TEMP/pg.log" -w start
 
-      - name: Start MariaDB
+      - name: Name the server and the drivers
         run: |
-          maria="$(brew --prefix mariadb)"
-          "$maria/bin/mariadb-install-db" --datadir="$RUNNER_TEMP/maria" --auth-root-authentication-method=normal
-          "$maria/bin/mariadbd-safe" --datadir="$RUNNER_TEMP/maria" --port=55015 --socket="$RUNNER_TEMP/maria.sock" > "$RUNNER_TEMP/maria.log" 2>&1 &
-          for _ in $(seq 1 60); do
-            "$maria/bin/mariadb" --socket="$RUNNER_TEMP/maria.sock" -uroot -e "SELECT 1" && break
-            sleep 1
-          done
-          "$maria/bin/mariadb" --socket="$RUNNER_TEMP/maria.sock" -uroot -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'P4ssw0rd'; CREATE USER IF NOT EXISTS 'root'@'127.0.0.1' IDENTIFIED BY 'P4ssw0rd'; GRANT ALL ON *.* TO 'root'@'127.0.0.1' WITH GRANT OPTION"
-
-      - name: Name the servers and the drivers
-        run: |
-          lib="$(brew --prefix)/lib"
           {
             echo "ODBC_POSTGRES_URL=postgres://postgres:P4ssw0rd@127.0.0.1:55009/postgres"
-            echo "ODBC_POSTGRES_DRIVER=$lib/psqlodbcw.so"
-            echo "ODBC_MARIADB_URL=mysql://root:P4ssw0rd@127.0.0.1:55015/"
-            echo "ODBC_MARIADB_DRIVER=$(brew --prefix mariadb-connector-odbc)/lib/mariadb/libmaodbc.dylib"
-            echo "ODBC_SQLITE_DRIVER=$lib/libsqlite3odbc.dylib"
+            echo "ODBC_POSTGRES_DRIVER=$RUNNER_TEMP/odbc/lib/psqlodbcw.so"
+            echo "ODBC_SQLITE_DRIVER=$RUNNER_TEMP/odbc/lib/libsqlite3odbc.dylib"
             echo "ODBC_DUCKDB_DRIVER=$RUNNER_TEMP/duckdb/libduckdb_odbc.dylib"
           } >> "$GITHUB_ENV"
 
       - name: Test
         working-directory: test
-        run: go test -count=1 -v ./...
+        # macOS removes a DYLD variable when it starts its own bash, so the command
+        # sets it and not GITHUB_ENV. The driver finds unixODBC through it.
+        run: DYLD_LIBRARY_PATH="$RUNNER_TEMP/odbc/lib" go test -count=1 -v ./...

@@ -36,7 +36,7 @@ wrong, and it prints the row to add.
 | [D18](D018-odbc-types-map-onto-the-dbimp-kinds.md) | ODBC types map onto the dbimp kinds | Decided |
 | [D19](D019-the-driver-adapts-to-a-database-by-its-reported-name.md) | The driver adapts to a database by the name it reports | Decided |
 | [D20](D020-the-driver-finds-the-size-of-sqlwchar-when-it-loads-the-manager.md) | The driver finds the size of SQLWCHAR when it loads the manager | Decided |
-| [D21](D021-the-ci-jobs-test-the-databases-that-each-runner-can-hold.md) | The CI jobs test the databases that each runner can hold | Decided, amends D13, and amended by D29 |
+| [D21](D021-the-ci-jobs-test-the-databases-that-each-runner-can-hold.md) | The CI jobs test the databases that each runner can hold | Decided, amends D13, amended by D29, and amended by D31 |
 | [D22](D022-the-driver-takes-the-dbimp-options.md) | The driver takes the dbimp options | Decided |
 | [D23](D023-the-driver-exposes-what-a-tool-needs-to-know-about-the-database.md) | The driver exposes what a tool needs to know about the database | Decided |
 | [D24](D024-the-driver-fetches-in-blocks-reads-the-catalog-and-takes-a-location.md) | The driver fetches in blocks, reads the catalog and takes a location | Decided |
@@ -46,3 +46,4 @@ wrong, and it prints the row to add.
 | [D28](D028-the-path-of-a-url-means-what-the-driver-needs.md) | The path of a URL means what the driver needs | Decided, and amends D16 |
 | [D29](D029-the-macos-tests-run-in-a-workflow-of-their-own.md) | The macOS tests run in a workflow of their own | Decided, amends D3, and amends D21 |
 | [D30](D030-a-workflow-publishes-the-release-of-a-pushed-tag.md) | A workflow publishes the release of a pushed tag | Decided |
+| [D31](D031-the-macos-database-job-runs-on-intel-without-mariadb.md) | The macOS database job runs on Intel without MariaDB | Decided, and amends D21 |

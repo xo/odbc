@@ -1,16 +1,16 @@
 # D21. The CI jobs test the databases that each runner can hold
 
-Status: Decided, amends D13, and amended by D29.
+Status: Decided, amends D13, amended by D29, and amended by D31.
 
 D13 gives each system its databases. The workflows in `.github/workflows` follow it with three changes, each from what a runner offers. `macos.yml` holds the macOS jobs and `test.yml` holds the others (D29).
 
 | System | Servers | Embedded |
 | --- | --- | --- |
 | Linux | PostgreSQL, MariaDB, MySQL and SQL Server, in containers that `dbrun` starts | SQLite and DuckDB |
-| macOS | PostgreSQL and MariaDB, installed with Homebrew | SQLite and DuckDB |
+| macOS | PostgreSQL, from an archive (D31) | SQLite and DuckDB |
 | Windows | PostgreSQL and MySQL, from the runner image | SQLite and DuckDB |
 
-- macOS does not test MySQL, because the Homebrew formulas of MySQL and MariaDB conflict. The MariaDB Connector/ODBC serves both servers (D14), so the driver is still tested.
+- macOS does not test MySQL or MariaDB, because Homebrew has no Intel package of them for macOS 15 (D31).
 - Windows does not test a MariaDB server. The runner image has MySQL, and the same MariaDB driver connects to it.
 - A test reads the URL of each server from `ODBC_<DATABASE>_URL` and the name or path of each driver from `ODBC_<DATABASE>_DRIVER`. On Linux the URL is the one that `dbrun` prints, from a pinned `dbmeta` commit, which is the commit of `v0.2.0` (D15). The macOS and Windows jobs start their servers themselves.
 - Three drivers are downloads: DuckDB, the MariaDB driver for Windows and the SQLite driver for Windows. The workflow checks the SHA-256 of each before it runs one. The other drivers come from the package manager of the system.

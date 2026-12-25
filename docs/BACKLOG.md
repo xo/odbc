@@ -7,12 +7,7 @@ record in `decisions/` anything that was decided on the way.
 
 ## Questions for the maintainer
 
-- What does the macOS database job test on the runner `macos-15-intel` (D29)?
-  Homebrew has no Intel package of PostgreSQL, MariaDB or their ODBC drivers for
-  macOS 15. To compile the servers and what they need in each run is slow, and
-  nobody measured it. One way is to test PostgreSQL from a prebuilt archive, SQLite and DuckDB
-  there, and MariaDB on the macOS machine of the maintainers. Until this is
-  decided, the job waits for an arm64 runner and the nightly run can fail.
+None open.
 
 ## Work
 
@@ -64,4 +59,5 @@ record in `decisions/` anything that was decided on the way.
   `ACCEPT_EULA=Y`, which accepts the terms for the project (D21).
 - Test a database through the MySQL Connector/ODBC of Oracle, which the tests do
   not run (D14).
-- Test on Apple silicon with MacPorts. The CI job uses Homebrew.
+- Test on Apple silicon. No test runs there, because GitHub is short of the runners
+  (D29, D31).
