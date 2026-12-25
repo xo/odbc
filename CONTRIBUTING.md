@@ -48,16 +48,13 @@ The integration tests read one variable for each database, such as
 
 ## Quick tests on macOS and Windows
 
-For a quick check on the other two systems, use the virtual machines in the
-`vm` repository, which run as Podman containers. Both are already set up.
-Start one and shell in as `user`: Windows 11 takes ssh on port 2222 and macOS
-15 takes ssh on port 2223. Each VM uses 16 GB of memory, so start one only when
-you need it. See `README.md` in that repository.
+CI tests Windows on every push. It tests macOS every night and when a person
+starts the macOS workflow by hand (D29).
 
-The macOS VM is Intel. Homebrew has no bottles for Intel there, so it uses
-MacPorts, and it cannot show whether a driver has an Apple silicon build. CI
-on `macos-latest` covers that, every night and when a person starts the macOS
-workflow by hand.
+The maintainers also have virtual machines for macOS 15 and Windows 11.
+`docs/PROGRESS.md` says how to run the tests on them and what they cannot test.
+The macOS machine is Intel, so it cannot show whether a driver has an Apple
+silicon build. CI on `macos-latest` covers that.
 
 ## The agent skills
 

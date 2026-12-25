@@ -19,7 +19,7 @@ MariaDB, MySQL, SQLite and DuckDB.
 | System | Passes against |
 | --- | --- |
 | Linux | PostgreSQL, MariaDB, MySQL, SQL Server, SQLite and DuckDB |
-| Windows | PostgreSQL, MySQL, SQLite and DuckDB in CI, and MariaDB in the VM |
+| Windows | PostgreSQL, MySQL, SQLite and DuckDB in CI, and MariaDB in an earlier VM |
 | macOS | PostgreSQL, MariaDB, SQLite and DuckDB in CI, and MySQL on a Mac with Homebrew |
 
 SQL Server is tested on Linux only (D13).
@@ -53,18 +53,38 @@ they hold the name or the path of the ODBC driver. CI uses those two. See
 
 ## Running the tests on Windows and macOS
 
-The VMs of the `vm` repository start with `podman start windows11` or
-`podman start macos15`, and take ssh as `user` on ports 2222 and 2223. Their
-host keys change when a VM is installed again, so use
-`-o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no`. The default shell
-of Windows is PowerShell. Copy the repository over with `tar` and `scp`, and set
-`CGO_ENABLED=0`. The macOS VM needs `GOCACHE` set to a folder of its own, because
-the default one is not writable.
+The maintainers have virtual machines for macOS 15 and Windows 11 on an Incus
+server. These replace the Podman machines of the `vm` repository.
 
-A VM cannot reach the ports of the `dbrun` containers. Forward them from the
-host, as in `ssh -p 2222 -fN -R 55009:127.0.0.1:55009 user@127.0.0.1`, and the
-VM sees the server on its own 127.0.0.1. Run one VM at a time, because each
-uses 16 GB of memory.
+The macOS machine takes ssh as `ssh macos15` from the development machines. All
+sessions share it, so follow these rules:
+
+- Work only in `~/work/odbc`, and delete that folder when you finish.
+- Do not install software, change a setting or restart the machine without asking
+  the maintainer.
+- Do not report Apple silicon as tested. The machine is Intel, and only the macOS
+  workflow runs on Apple silicon (D29).
+
+Build the tests on Linux and copy them over, so that the machine downloads no
+module. The unit tests read the documents, so copy the repository too:
+
+```bash
+export GOOS=darwin GOARCH=amd64 CGO_ENABLED=0
+go test -c -o /tmp/odbc.test . && (cd test && go test -c -o /tmp/integration.test .)
+```
+
+Run `odbc.test` in the root of the copy and `integration.test` in its `test`
+directory. On 25 December 2026 the unit tests passed there. The tests that need a
+database did not run, because the machine has no ODBC driver manager and no
+database drivers. The macOS workflow runs those tests.
+
+The Windows machine was stopped on 25 December 2026, and no test of this project
+ran on it yet. Ask the maintainer before you start it. The Windows jobs of CI test
+each push.
+
+A virtual machine cannot reach the ports of the `dbrun` containers. Forward each
+port with `ssh -R`, as in `ssh -fN -R 55009:127.0.0.1:55009 macos15`. The machine
+then sees the server on its own 127.0.0.1.
 
 ## Notes for the next session
 
