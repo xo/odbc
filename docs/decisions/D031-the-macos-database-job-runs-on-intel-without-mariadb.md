@@ -2,7 +2,7 @@
 
 Status: Decided, and amends D21.
 
-The database job of `.github/workflows/macos.yml` runs on `macos-15-intel`. It tests PostgreSQL, SQLite and DuckDB. The maintainer decided this on 26 December 2026.
+The job of `.github/workflows/macos.yml` runs on `macos-15-intel`. It runs the unit tests, and it tests PostgreSQL, SQLite and DuckDB. The maintainer decided this on 26 December 2026.
 
 ## Reason
 

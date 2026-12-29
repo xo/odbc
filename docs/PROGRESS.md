@@ -11,8 +11,10 @@ The tests passed on GitHub for all three systems on 24 December 2026 (D21), with
 the databases that each runner holds. The macOS jobs then moved to a workflow of
 their own, `macos.yml`, which runs every night and by hand (D29). On its first
 run, on 25 December 2026, GitHub canceled both jobs because it had no arm64
-runner. Both jobs now use an Intel runner (D31), and the nightly runs of 26 and 27
-December 2026 passed.
+runner. The workflow now uses an Intel runner (D31), and the nightly runs of 26, 27
+and 28 December 2026 passed. On 29 December 2026 one of its two jobs got no runner.
+The workflow now has one job, and `macos-retry.yml` starts it again when it gets no
+runner. That workflow did not run on GitHub yet.
 
 The `test` module also passes on a developer machine. On Linux it passes against
 all six databases, on Windows 11 against five, and on macOS against PostgreSQL,

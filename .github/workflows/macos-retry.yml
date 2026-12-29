@@ -1,0 +1,62 @@
+# Runs the macOS workflow again when GitHub had no runner for it.
+#
+# GitHub cancels a job that gets no runner in about 15 minutes, and the run then
+# fails before its first step. This workflow waits and starts that run again, up
+# to three times (D29). It does nothing when a step ran, so a build or a test
+# that fails stays red. It also does nothing when a person cancels the run.
+#
+# A run that this workflow starts again does not count as a new event, so one run
+# of this workflow makes all of the attempts.
+name: macOS retry
+
+on:
+  workflow_run:
+    workflows: [macOS]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  retry:
+    name: Start macOS again if it had no runner
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    # Three times the wait, the time to get a runner and the limit of the job.
+    timeout-minutes: 240
+    permissions:
+      # to start the run again
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RUN: repos/${{ github.repository }}/actions/runs/${{ github.event.workflow_run.id }}
+      RETRIES: "3"
+      WAIT_SECONDS: "600"
+      POLL_SECONDS: "60"
+    steps:
+      - name: Start the run again
+        run: |
+          for try in $(seq 1 "$RETRIES"); do
+            started=$(gh api "$RUN/jobs" --jq '[.jobs[] | select(.conclusion != "cancelled" or (.steps | length) > 0)] | length')
+            total=$(gh api "$RUN/jobs" --jq '.jobs | length')
+            if [ "$total" -eq 0 ] || [ "$started" -ne 0 ]; then
+              echo "A job started, so the result of the run stands."
+              exit 0
+            fi
+            echo "No job got a runner. Try $try of $RETRIES starts in $WAIT_SECONDS seconds."
+            sleep "$WAIT_SECONDS"
+            attempt=$(gh api "$RUN" --jq .run_attempt)
+            if [ "$attempt" -ne "$try" ]; then
+              echo "Somebody else started the run again."
+              exit 0
+            fi
+            gh api --method POST "$RUN/rerun" --silent
+            until [ "$(gh api "$RUN" --jq '"\(.run_attempt) \(.status)"')" = "$((try + 1)) completed" ]; do
+              sleep "$POLL_SECONDS"
+            done
+            conclusion=$(gh api "$RUN" --jq .conclusion)
+            echo "Attempt $((try + 1)) ended with: $conclusion"
+            if [ "$conclusion" != failure ]; then
+              exit 0
+            fi
+          done
+          echo "::warning::The run failed after $RETRIES more attempts. Its own page shows the reason."

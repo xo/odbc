@@ -1,14 +1,15 @@
 # Tests odbc on macOS every night, and when a person starts it by hand.
 #
 # GitHub often has no macOS runner free, and then cancels the job, which fails
-# the run. So the macOS jobs are not in test.yml, and they do not run on a push
-# or a pull request (D29). On those, test.yml vets and builds the code for macOS
-# on Linux. If a job here is canceled before its first step, start it again.
+# the run. So the macOS job is not in test.yml, and it does not run on a push or a
+# pull request (D29). On those, test.yml vets and builds the code for macOS on
+# Linux. If the job is canceled before its first step, macos-retry.yml starts the
+# run again.
 #
 # Start this workflow by hand before a release, and after a change to the code
 # that loads or calls the driver manager (D3).
 #
-# The runners are Intel, because GitHub is always short of arm64 ones (D29). The
+# The runner is Intel, because GitHub is always short of arm64 ones (D29). The
 # databases are PostgreSQL, SQLite and DuckDB. Homebrew has no Intel package of
 # PostgreSQL, MariaDB or their ODBC drivers for macOS 15. So PostgreSQL is an
 # archive, the workflow builds the driver manager and two of the drivers, and
@@ -45,51 +46,9 @@ env:
   SQLITEODBC_SHA256: 4d94adb8d3cde1fa94a28aeb0dfcc7be73145bcdfcdf3d5e225434db31dc8a5c
 
 jobs:
-  unit:
-    name: Unit on macos-15-intel
-    # GitHub is short of arm64 macOS runners, and this one is Intel (D29).
-    runs-on: macos-15-intel
-    timeout-minutes: 30
-    env:
-      CGO_ENABLED: "0"
-    steps:
-      - name: Check out
-        uses: actions/checkout@v5
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          check-latest: true
-
-      - name: Check formatting
-        shell: bash
-        run: |
-          out=$(gofmt -l .)
-          if [ -n "$out" ]; then
-            echo "these files are not formatted:"
-            echo "$out"
-            exit 1
-          fi
-
-      - name: Vet
-        run: go vet ./...
-
-      - name: Build
-        run: go build ./...
-
-      - name: Test
-        # -race needs cgo, so it runs in the Test workflow on Linux.
-        run: go test -count=2 ./...
-
-      - name: Vet and build the test module
-        working-directory: test
-        run: |
-          go vet ./...
-          go test -count=1 -run 'TestFromURL' ./...
-
   macos:
     name: macOS with the databases
+    # One job and not two, because each job needs a runner of its own (D29).
     runs-on: macos-15-intel
     timeout-minutes: 45
     env:
@@ -107,6 +66,32 @@ jobs:
           cache-dependency-path: |
             go.sum
             test/go.sum
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          out=$(gofmt -l .)
+          if [ -n "$out" ]; then
+            echo "these files are not formatted:"
+            echo "$out"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test without a database
+        # -race needs cgo, so it runs in the Test workflow on Linux.
+        run: go test -count=2 ./...
+
+      - name: Vet and build the test module
+        working-directory: test
+        run: |
+          go vet ./...
+          go test -count=1 -run 'TestFromURL' ./...
 
       - name: Install the build tools
         # The source of psqlODBC has no configure script, and these make it.
@@ -186,7 +171,7 @@ jobs:
             echo "ODBC_DUCKDB_DRIVER=$RUNNER_TEMP/duckdb/libduckdb_odbc.dylib"
           } >> "$GITHUB_ENV"
 
-      - name: Test
+      - name: Test with the databases
         working-directory: test
         # macOS removes a DYLD variable when it starts its own bash, so the command
         # sets it and not GITHUB_ENV. The driver finds unixODBC through it.
